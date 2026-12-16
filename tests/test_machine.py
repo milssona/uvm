@@ -3,7 +3,7 @@
 import pytest
 
 from helpers import build, run_program
-from uvm.errors import InterpreterError
+from uvm.errors import AssemblerError, InterpreterError
 from uvm.machine import Machine
 
 ZERO = 0
@@ -122,3 +122,47 @@ def test_error_keeps_command_address():
     with pytest.raises(InterpreterError) as info:
         machine.run()
     assert info.value.address == len(build("push(1);"))
+
+
+NEGATIVE_VALUE = -5
+NEGATIVE_ONE = -1
+SOURCE_ADDRESS = 500
+SGN_CASES = [(VALUE, [1]), (0, [0]), (NEGATIVE_VALUE, [-1])]
+
+
+@pytest.mark.parametrize("value, expected", SGN_CASES)
+def test_sgn_command(value, expected):
+    """Команда sgn() кладёт на стек знак значения из памяти."""
+    machine = Machine(build(f"push(sgn(mem[{ADDRESS}]));"))
+    machine.memory.write(ADDRESS, value)
+    machine.run()
+    assert machine.stack == expected
+
+
+def test_sgn_of_untouched_memory():
+    """Знак нетронутой ячейки равен нулю."""
+    assert run_program(f"push(sgn(mem[{ADDRESS}]));").stack == [0]
+
+
+def test_sgn_does_not_change_memory():
+    """Команда sgn() только читает память."""
+    machine = Machine(build(f"push(sgn(mem[{ADDRESS}]));"))
+    machine.memory.write(ADDRESS, VALUE)
+    machine.run()
+    assert machine.memory.read(ADDRESS) == VALUE
+
+
+def test_sgn_result_is_stored():
+    """Результат sgn() можно записать в память."""
+    source = (f"push({ADDRESS}); push(sgn(mem[{SOURCE_ADDRESS}]));"
+              f"mem[pop()] = pop();")
+    machine = Machine(build(source))
+    machine.memory.write(SOURCE_ADDRESS, NEGATIVE_VALUE)
+    machine.run()
+    assert machine.memory.read(ADDRESS) == NEGATIVE_ONE
+
+
+def test_sgn_outside_memory_is_impossible_to_encode():
+    """Адрес больше 16 бит не ассемблируется, а не портит память."""
+    with pytest.raises(AssemblerError, match="вне диапазона"):
+        build(f"push(sgn(mem[{BIG_ADDRESS}]));")

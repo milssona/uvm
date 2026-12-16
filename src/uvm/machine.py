@@ -1,5 +1,6 @@
 """Интерпретатор УВМ: стек, единая память и цикл выполнения команд."""
 
+from uvm.alu import sgn
 from uvm.decoder import decode
 from uvm.errors import InterpreterError
 from uvm.isa import OPERAND_FIELD_NAME
@@ -23,6 +24,7 @@ class Machine:
             "LOAD_CONST": self.load_const,
             "READ_MEMORY": self.read_memory,
             "WRITE_MEMORY": self.write_memory,
+            "SGN": self.sign_of_memory,
         }
 
     def push(self, value):
@@ -52,6 +54,10 @@ class Machine:
         value = self.pop()
         address = self.pop() + operand
         self.memory.write(address, value)
+
+    def sign_of_memory(self, operand):
+        """Унарная операция sgn(): на стек кладётся знак ячейки B."""
+        self.push(sgn(self.memory.read(operand)))
 
     def execute(self, start):
         """Читает, декодирует и выполняет одну команду с адреса start."""
