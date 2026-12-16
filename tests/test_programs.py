@@ -61,3 +61,41 @@ def test_copy_array_end_to_end(tmp_path):
     expected = [[str(TARGET_FIRST + index), str(value)]
                 for index, value in enumerate(ARRAY)]
     assert rows == [["address", "value"]] + expected
+
+
+SGN_INPUT = [0, 5, 2097151, 1]
+SGN_OUTPUT = [0, 1, 1, 1]
+
+
+def test_sgn_program_inputs():
+    """Программа sgn.uvm записывает исходные данные."""
+    machine = run_example("sgn.uvm")
+    cells = [machine.memory.read(SOURCE_FIRST + index)
+             for index in range(len(SGN_INPUT))]
+    assert cells == SGN_INPUT
+
+
+def test_sgn_program_results():
+    """Результаты sgn() сохранены в памяти по адресам 300..303."""
+    machine = run_example("sgn.uvm")
+    cells = [machine.memory.read(TARGET_FIRST + index)
+             for index in range(len(SGN_OUTPUT))]
+    assert cells == SGN_OUTPUT
+    assert not machine.stack
+
+
+def test_sgn_program_dump(tmp_path):
+    """Дамп памяти содержит результаты sgn()."""
+    binary = tmp_path / "sgn.bin"
+    dump = tmp_path / "dump.csv"
+    source = str(EXAMPLES / "sgn.uvm")
+    assembler_cli.main(["-i", source, "-o", str(binary)])
+    last = TARGET_FIRST + len(SGN_OUTPUT) - 1
+    args = ["-i", str(binary), "-d", str(dump), "-r",
+            str(TARGET_FIRST), str(last)]
+    assert interpreter_cli.main(args) == interpreter_cli.EXIT_OK
+    with dump.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.reader(stream))
+    expected = [[str(TARGET_FIRST + index), str(value)]
+                for index, value in enumerate(SGN_OUTPUT)]
+    assert rows == [["address", "value"]] + expected

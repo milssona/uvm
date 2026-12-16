@@ -1,0 +1,14 @@
+// Операция sgn(): знак каждого из четырёх значений по адресам 200..203
+// записывается в ячейки 300..303.
+
+// Исходные данные: 0, 5, наибольшая 21-битная константа, 1.
+push(200); push(0); mem[pop()] = pop();
+push(201); push(5); mem[pop()] = pop();
+push(202); push(2097151); mem[pop()] = pop();
+push(203); push(1); mem[pop()] = pop();
+
+// Вычисление: mem[300 + i] = sgn(mem[200 + i]).
+push(300); push(sgn(mem[200])); mem[pop()] = pop();
+push(300); push(sgn(mem[201])); mem[pop() + 1] = pop();
+push(300); push(sgn(mem[202])); mem[pop() + 2] = pop();
+push(300); push(sgn(mem[203])); mem[pop() + 3] = pop();
