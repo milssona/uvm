@@ -1,12 +1,10 @@
 """Сквозные тесты командной строки ассемблера."""
 
-import os
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
+from helpers import ARGPARSE_ERROR_CODE, exit_code, launch_module
 from spec_data import (
     SPEC_BINARY,
     SPEC_BYTE_LINES,
@@ -15,8 +13,6 @@ from spec_data import (
 )
 from uvm.assembler_cli import EXIT_ERROR, EXIT_OK, main
 
-ARGPARSE_ERROR_CODE = 2
-SRC_DIR = Path(__file__).resolve().parent.parent / "src"
 LOAD_CONST_SIZE_LINE = "Размер двоичного файла: 4 байт"
 
 
@@ -122,23 +118,12 @@ def test_not_utf8_input(tmp_path, capsys):
 @pytest.mark.parametrize("args", [[], ["-i", "a.uvm"], ["-o", "a.bin"]])
 def test_missing_arguments(args):
     """Без обязательных ключей argparse завершает работу с кодом 2."""
-    with pytest.raises(SystemExit) as info:
-        main(args)
-    assert info.value.code == ARGPARSE_ERROR_CODE
+    assert exit_code(main, args) == ARGPARSE_ERROR_CODE
 
 
 def test_module_launch(tmp_path):
     """Запуск как python -m uvm работает."""
     source, output = write_source(tmp_path, SPEC_PROGRAM)
-    env = {**os.environ, "PYTHONPATH": str(SRC_DIR),
-           "PYTHONIOENCODING": "utf-8"}
-    result = subprocess.run(
-        [sys.executable, "-m", "uvm", "-i", source, "-o", output, "--test"],
-        env=env,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
+    result = launch_module("uvm", ["-i", source, "-o", output, "--test"])
     assert result.returncode == EXIT_OK
     assert result.stdout.splitlines() == SPEC_BYTE_LINES + [SPEC_SIZE_LINE]
