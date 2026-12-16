@@ -87,3 +87,4 @@ COMMANDS = (
 )
 
 COMMANDS_BY_KIND = {spec.kind: spec for spec in COMMANDS}
+COMMANDS_BY_MNEMONIC = {spec.mnemonic: spec for spec in COMMANDS}

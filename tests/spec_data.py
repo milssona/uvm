@@ -22,3 +22,21 @@ SPEC_OUTPUT_LINES = [
 ]
 
 SPEC_MNEMONICS = ["LOAD_CONST", "READ_MEMORY", "WRITE_MEMORY", "SGN"]
+
+SPEC_BYTES = [
+    [0xAC, 0xE6, 0x01, 0x00],
+    [0x51, 0xCE, 0x00],
+    [0x0C, 0x05],
+    [0xF2, 0x07, 0x00],
+]
+
+SPEC_BYTE_LINES = [
+    "0xAC, 0xE6, 0x01, 0x00",
+    "0x51, 0xCE, 0x00",
+    "0x0C, 0x05",
+    "0xF2, 0x07, 0x00",
+]
+
+SPEC_BINARY = bytes(byte for command in SPEC_BYTES for byte in command)
+
+SPEC_SIZE_LINE = "Размер двоичного файла: 12 байт"
