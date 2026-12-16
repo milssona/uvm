@@ -1,0 +1,28 @@
+// Тестовая задача: sgn() над вектором длины 10.
+// Данные: нули вперемешку с положительными числами.
+// Исходный вектор: адреса 200..209, результат: адреса 300..309.
+// Код программы занимает начало памяти, данные расположены выше.
+
+// Заполнение исходного вектора.
+push(200); push(0); mem[pop()] = pop();
+push(201); push(7); mem[pop()] = pop();
+push(202); push(0); mem[pop()] = pop();
+push(203); push(300); mem[pop()] = pop();
+push(204); push(0); mem[pop()] = pop();
+push(205); push(65535); mem[pop()] = pop();
+push(206); push(0); mem[pop()] = pop();
+push(207); push(2097151); mem[pop()] = pop();
+push(208); push(0); mem[pop()] = pop();
+push(209); push(1); mem[pop()] = pop();
+
+// Поэлементно: mem[300 + i] = sgn(mem[200 + i]).
+push(300); push(sgn(mem[200])); mem[pop() + 0] = pop();
+push(300); push(sgn(mem[201])); mem[pop() + 1] = pop();
+push(300); push(sgn(mem[202])); mem[pop() + 2] = pop();
+push(300); push(sgn(mem[203])); mem[pop() + 3] = pop();
+push(300); push(sgn(mem[204])); mem[pop() + 4] = pop();
+push(300); push(sgn(mem[205])); mem[pop() + 5] = pop();
+push(300); push(sgn(mem[206])); mem[pop() + 6] = pop();
+push(300); push(sgn(mem[207])); mem[pop() + 7] = pop();
+push(300); push(sgn(mem[208])); mem[pop() + 8] = pop();
+push(300); push(sgn(mem[209])); mem[pop() + 9] = pop();
