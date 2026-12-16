@@ -5,8 +5,8 @@ import sys
 from pathlib import Path
 
 from uvm.assembler import assemble
+from uvm.encoder import encode, encode_program, format_bytes
 from uvm.errors import AssemblerError
-from uvm.instruction import format_fields
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -29,30 +29,46 @@ def build_arg_parser():
     )
     arg_parser.add_argument(
         "-t", "--test", action="store_true",
-        help="режим тестирования: вывести поля и значения команд",
+        help="режим тестирования: вывести байты каждой команды",
     )
     return arg_parser
 
 
-def report_lines(program, test_mode):
+def report_lines(program, code, test_mode):
     """Возвращает строки для вывода на экран."""
+    lines = []
     if test_mode:
-        return [format_fields(instruction) for instruction in program]
-    return [f"Ассемблировано команд: {len(program)}"]
+        lines.extend(format_bytes(encode(item)) for item in program)
+    lines.append(f"Размер двоичного файла: {len(code)} байт")
+    return lines
+
+
+def write_binary(path, code):
+    """Записывает машинный код в файл, создавая каталоги пути."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(code)
+
+
+def run(args):
+    """Ассемблирует файл, записывает результат и печатает отчёт."""
+    text = Path(args.input).read_text(encoding=ENCODING)
+    program = assemble(text)
+    code = encode_program(program)
+    write_binary(args.output, code)
+    for line in report_lines(program, code, args.test):
+        print(line)
 
 
 def main(argv=None):
     """Точка входа: возвращает код завершения программы."""
     args = build_arg_parser().parse_args(argv)
     try:
-        text = Path(args.input).read_text(encoding=ENCODING)
-        program = assemble(text)
+        run(args)
     except AssemblerError as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return EXIT_ERROR
     except (OSError, UnicodeDecodeError) as error:
-        print(f"Ошибка чтения файла: {error}", file=sys.stderr)
+        print(f"Ошибка работы с файлом: {error}", file=sys.stderr)
         return EXIT_ERROR
-    for line in report_lines(program, args.test):
-        print(line)
     return EXIT_OK
