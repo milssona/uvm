@@ -13,6 +13,9 @@ from uvm.errors import AssemblerError
 from uvm.instruction import Instruction, format_fields
 
 SECOND_LINE = 2
+LOAD_FIVE = {"A": 44, "B": 5}
+WRITE_NO_OFFSET = {"A": 12, "B": 0}
+LOAD_973 = {"A": 44, "B": 973}
 
 BOUNDARY_ACCEPTED = [
     "push(0);",
@@ -61,19 +64,20 @@ def test_field_order():
 
 def test_instruction_value():
     """Внутреннее представление - объект Instruction."""
-    assert assemble("push(5);") == [
-        Instruction("LOAD_CONST", {"A": 44, "B": 5})
-    ]
+    expected = [Instruction("LOAD_CONST", LOAD_FIVE)]
+    assert assemble("push(5);") == expected
 
 
 def test_write_without_offset():
     """Запись без смещения даёт B=0."""
-    assert assemble("mem[pop()] = pop();")[0].fields == {"A": 12, "B": 0}
+    fields = assemble("mem[pop()] = pop();")[0].fields
+    assert fields == WRITE_NO_OFFSET
 
 
 def test_hex_operand():
     """Шестнадцатеричный операнд переводится в число."""
-    assert assemble("push(0x3CD);")[0].fields == {"A": 44, "B": 973}
+    fields = assemble("push(0x3CD);")[0].fields
+    assert fields == LOAD_973
 
 
 def test_empty_program():

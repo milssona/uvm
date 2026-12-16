@@ -7,6 +7,10 @@ from uvm.errors import AssemblerError, InterpreterError
 from uvm.machine import Machine
 
 ZERO = 0
+LOAD_RESULT = [973]
+THREE_PUSHES = [1, 2, 3]
+ZERO_STACK = [0]
+EMPTY_RUN = (0, [])
 ADDRESS = 400
 VALUE = 7
 OFFSET = 5
@@ -17,13 +21,13 @@ BIG_ADDRESS = 70000
 def test_load_const_pushes_constant():
     """Загрузка константы кладёт её на стек."""
     machine = run_program("push(973);")
-    assert machine.stack == [973]
+    assert machine.stack == LOAD_RESULT
 
 
 def test_stack_order():
     """Новые элементы ложатся поверх предыдущих."""
     machine = run_program("push(1); push(2); push(3);")
-    assert machine.stack == [1, 2, 3]
+    assert machine.stack == THREE_PUSHES
 
 
 def test_max_constant():
@@ -56,7 +60,8 @@ def test_read_memory_pushes_value():
 
 def test_read_untouched_memory_is_zero():
     """Нетронутая ячейка данных содержит ноль."""
-    assert run_program(f"push(mem[{ADDRESS}]);").stack == [0]
+    stack = run_program(f"push(mem[{ADDRESS}]);").stack
+    assert stack == ZERO_STACK
 
 
 def test_executed_counter():
@@ -76,7 +81,7 @@ def test_empty_program():
     """Пустая программа выполняется без команд."""
     machine = Machine(b"")
     machine.run()
-    assert (machine.executed, machine.stack) == (0, [])
+    assert (machine.executed, machine.stack) == EMPTY_RUN
 
 
 def test_pop_from_empty_stack():
@@ -141,7 +146,8 @@ def test_sgn_command(value, expected):
 
 def test_sgn_of_untouched_memory():
     """Знак нетронутой ячейки равен нулю."""
-    assert run_program(f"push(sgn(mem[{ADDRESS}]));").stack == [0]
+    stack = run_program(f"push(sgn(mem[{ADDRESS}]));").stack
+    assert stack == ZERO_STACK
 
 
 def test_sgn_does_not_change_memory():

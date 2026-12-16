@@ -12,6 +12,8 @@ from uvm.isa import (
     Field,
 )
 
+FIELD_WIDTH_AND_LIMIT = (5, 31)
+EXPECTED_LIMITS = [2097151, 65535, 31, 65535]
 EXPECTED_LAYOUT = {
     KIND_LOAD_CONST: {"opcode": 44, "size": 4, "first": 7, "last": 27},
     KIND_READ_MEMORY: {"opcode": 81, "size": 3, "first": 7, "last": 22},
@@ -42,7 +44,7 @@ def test_all_commands_present():
 def test_operand_limits():
     """Наибольшие значения полей B для каждой команды."""
     limits = [spec.operand.max_value for spec in COMMANDS]
-    assert limits == [2097151, 65535, 31, 65535]
+    assert limits == EXPECTED_LIMITS
 
 
 def test_opcodes_are_unique():
@@ -54,4 +56,4 @@ def test_opcodes_are_unique():
 def test_field_width_and_limit():
     """Ширина поля и наибольшее значение вычисляются по границам."""
     field = Field("B", 7, 11)
-    assert (field.width, field.max_value) == (5, 31)
+    assert (field.width, field.max_value) == FIELD_WIDTH_AND_LIMIT

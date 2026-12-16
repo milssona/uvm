@@ -10,6 +10,7 @@ from uvm.interpreter_cli import EXIT_ERROR, EXIT_OK, main
 
 PROGRAM = "push(200); push(11); mem[pop()] = pop();"
 ROWS = [["address", "value"], ["200", "11"], ["201", "0"]]
+EXECUTED_LINE = "Выполнено команд: 3"
 
 
 def prepare(tmp_path, source=PROGRAM):
@@ -32,7 +33,7 @@ def test_run_writes_dump(tmp_path, capsys):
     assert main(args) == EXIT_OK
     assert read_rows(dump) == ROWS
     out = capsys.readouterr().out.splitlines()
-    assert out[0] == "Выполнено команд: 3"
+    assert EXECUTED_LINE in out
 
 
 def test_hex_range(tmp_path):

@@ -11,26 +11,28 @@ VALUE = 42
 NEGATIVE_VALUE = -1
 PROGRAM = bytes([0xAC, 0xE6, 0x01])
 START = 3
+ZERO = 0
+SPACE_SIZE = (16, 65536)
 
 
 def test_address_space_matches_address_field():
     """Размер памяти определяется 16-битным полем адреса."""
-    assert (ADDRESS_WIDTH, MEMORY_SIZE) == (16, 65536)
+    assert (ADDRESS_WIDTH, MEMORY_SIZE) == SPACE_SIZE
 
 
 def test_memory_is_zero_filled():
     """Новая память заполнена нулями."""
     memory = Memory(SMALL_SIZE)
-    assert memory.cells == [0] * SMALL_SIZE
+    assert memory.cells == [ZERO] * SMALL_SIZE
 
 
 def test_write_and_read():
     """Записанное значение читается обратно, в том числе отрицательное."""
     memory = Memory(SMALL_SIZE)
     memory.write(LAST_ADDRESS, VALUE)
-    memory.write(0, NEGATIVE_VALUE)
-    assert [memory.read(LAST_ADDRESS), memory.read(0)] == [
-        VALUE, NEGATIVE_VALUE]
+    memory.write(ZERO, NEGATIVE_VALUE)
+    actual = [memory.read(LAST_ADDRESS), memory.read(ZERO)]
+    assert actual == [VALUE, NEGATIVE_VALUE]
 
 
 def test_load_program_at_start():

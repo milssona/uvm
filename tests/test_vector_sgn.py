@@ -49,7 +49,8 @@ def test_source_vector(name):
     """Исходный вектор заполнен данными примера."""
     machine = Machine(compile_example(name))
     machine.run()
-    assert read_vector(machine, SOURCE_FIRST) == CASES[name][0]
+    source, _ = CASES[name]
+    assert read_vector(machine, SOURCE_FIRST) == source
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -57,7 +58,8 @@ def test_result_vector(name):
     """Новый вектор содержит sgn() каждого элемента исходного."""
     machine = Machine(compile_example(name))
     machine.run()
-    assert read_vector(machine, RESULT_FIRST) == CASES[name][1]
+    _, result = CASES[name]
+    assert read_vector(machine, RESULT_FIRST) == result
     assert not machine.stack
 
 

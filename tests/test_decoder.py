@@ -10,6 +10,7 @@ from uvm.memory import Memory
 SMALL_SIZE = 16
 UNKNOWN_OPCODE = 5
 ZERO = 0
+WRITE_WITH_OFFSET_ONE = {"A": 12, "B": 1}
 START = 2
 
 CASES = list(zip(SPEC_BYTES, SPEC_FIELDS, SPEC_MNEMONICS))
@@ -39,4 +40,4 @@ def test_decode_ignores_high_bits_of_first_byte():
     memory = Memory(SMALL_SIZE)
     memory.load(bytes([0x0C | 0x80, 0x00]))
     instruction, _ = decode(memory, 0)
-    assert instruction.fields == {"A": 12, "B": 1}
+    assert instruction.fields == WRITE_WITH_OFFSET_ONE

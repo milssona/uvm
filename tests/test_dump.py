@@ -12,6 +12,8 @@ SMALL_SIZE = 16
 FIRST = 2
 LAST = 5
 VALUES = [10, 20, -1, 40]
+ROWS = [(2, 10), (3, 20), (4, -1), (5, 40)]
+FIRST_ROW = [ROWS[0]]
 
 
 def filled_memory():
@@ -25,12 +27,12 @@ def filled_memory():
 def test_dump_rows():
     """Строки дампа содержат адрес и значение каждой ячейки."""
     rows = dump_rows(filled_memory(), FIRST, LAST)
-    assert rows == [(2, 10), (3, 20), (4, -1), (5, 40)]
+    assert rows == ROWS
 
 
 def test_dump_rows_single_cell():
     """Диапазон из одной ячейки даёт одну строку."""
-    assert dump_rows(filled_memory(), FIRST, FIRST) == [(2, 10)]
+    assert dump_rows(filled_memory(), FIRST, FIRST) == FIRST_ROW
 
 
 def test_write_dump_csv(tmp_path):

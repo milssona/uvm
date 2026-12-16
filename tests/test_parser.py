@@ -12,6 +12,9 @@ from uvm.isa import (
 from uvm.parser import Statement, parse
 
 SECOND_LINE = 2
+OPERANDS = [1, 2]
+ONE_STATEMENT = [Statement(KIND_LOAD_CONST, 973, 1)]
+LINES = [1, 4, 5]
 THIRD_LINE = 3
 
 VALID_CASES = [
@@ -72,7 +75,7 @@ def test_only_comments():
 def test_comment_after_statement():
     """Комментарий после оператора не мешает разбору."""
     statements = parse("push(1); // загрузка\npush(2);")
-    assert [item.operand for item in statements] == [1, 2]
+    assert [item.operand for item in statements] == OPERANDS
 
 
 def test_statements_on_one_line():
@@ -83,13 +86,13 @@ def test_statements_on_one_line():
 def test_statement_over_several_lines():
     """Оператор может занимать несколько строк."""
     statements = parse("push(\n  973\n);")
-    assert statements == [Statement(KIND_LOAD_CONST, 973, 1)]
+    assert statements == ONE_STATEMENT
 
 
 def test_line_numbers():
     """Номера строк учитывают пустые строки и комментарии."""
     text = "push(1);\n\n// комментарий\npush(2);\n  push(3);"
-    assert [item.line for item in parse(text)] == [1, 4, 5]
+    assert [item.line for item in parse(text)] == LINES
 
 
 def test_empty_statement_is_ignored():
